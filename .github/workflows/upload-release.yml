@@ -1,0 +1,21 @@
+name: Upload verified 2.1.0 assets
+on:
+  push:
+    branches: [publish-v2.1.0]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check both files and upload to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'b520bd09214b92b1ba2bc1a467c551ac846f36029dff8b00787cbb013cb89038  ChipShelf.apk' | sha256sum --check
+          echo '6ca0c24f42c774bce4e020e896bf4a5d115bdcfb6f0c83174761721fd5625a8e  update.json' | sha256sum --check
+          gh api repos/XXS87-cell/ChipShelf-Releases/releases/505169794 | jq -e '.draft and .tag_name=="v2.1.0"'
+          gh release upload v2.1.0 ChipShelf.apk update.json -R XXS87-cell/ChipShelf-Releases
